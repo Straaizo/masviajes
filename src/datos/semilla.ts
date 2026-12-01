@@ -275,16 +275,16 @@ export const FOTOS_DEMO = {
   pago: 'foto-demo-pago',
 } as const
 
-function svgDemo(titulo: string, color: string): Blob {
+function svgDemo(titulo: string, color: string): ArrayBuffer {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="480" viewBox="0 0 360 480"><rect width="360" height="480" fill="#fff"/><rect x="0" y="0" width="360" height="72" fill="${color}"/><text x="24" y="46" font-family="sans-serif" font-size="22" fill="#fff">${titulo}</text><g fill="#E2E5EA"><rect x="24" y="110" width="312" height="14"/><rect x="24" y="140" width="220" height="14"/><rect x="24" y="170" width="260" height="14"/><rect x="24" y="230" width="312" height="2"/><rect x="24" y="260" width="180" height="14"/><rect x="24" y="290" width="240" height="14"/></g><text x="24" y="420" font-family="sans-serif" font-size="14" fill="#5B6472">Documento de demostración</text></svg>`
-  return new Blob([svg], { type: 'image/svg+xml' })
+  return new TextEncoder().encode(svg).buffer as ArrayBuffer
 }
 
 function fotosDemo(ahora: string): FotoLocal[] {
   return [
-    { id: FOTOS_DEMO.comprobante, blob: svgDemo('Comprobante de transferencia', '#1D4ED8'), tipo: 'comprobante_transferencia', creada_at: ahora },
-    { id: FOTOS_DEMO.boleta, blob: svgDemo('Boleta electrónica', '#C2410C'), tipo: 'boleta', creada_at: ahora },
-    { id: FOTOS_DEMO.pago, blob: svgDemo('Transferencia recibida', '#0F766E'), tipo: 'comprobante_pago', creada_at: ahora },
+    { id: FOTOS_DEMO.comprobante, blob: svgDemo('Comprobante de transferencia', '#4B5FD6'), mime: 'image/svg+xml', tipo: 'comprobante_transferencia', creada_at: ahora },
+    { id: FOTOS_DEMO.boleta, blob: svgDemo('Boleta electrónica', '#C2410C'), mime: 'image/svg+xml', tipo: 'boleta', creada_at: ahora },
+    { id: FOTOS_DEMO.pago, blob: svgDemo('Transferencia recibida', '#0F766E'), mime: 'image/svg+xml', tipo: 'comprobante_pago', creada_at: ahora },
   ]
 }
 
@@ -596,7 +596,7 @@ export async function sembrarDemo(db: BaseViajes, hoy: Date = new Date()): Promi
   const ahora = hoy.toISOString()
   await db.transaction(
     'rw',
-    [db.usuarios, db.vehiculos, db.empresas, db.tarifas, db.viajes, db.cargas, db.pagos, db.liquidaciones, db.configuracion, db.fotos],
+    [db.usuarios, db.vehiculos, db.empresas, db.tarifas, db.viajes, db.cargas, db.pagos, db.liquidaciones, db.configuracion],
     async () => {
       await db.usuarios.bulkAdd(datos.usuarios)
       await db.vehiculos.bulkAdd(datos.vehiculos)
@@ -607,9 +607,15 @@ export async function sembrarDemo(db: BaseViajes, hoy: Date = new Date()): Promi
       await db.pagos.bulkAdd(datos.pagos)
       await db.liquidaciones.bulkAdd(datos.liquidaciones)
       await db.configuracion.put(datos.configuracion)
-      await db.fotos.bulkAdd(fotosDemo(ahora))
     },
   )
+  // Las imágenes van aparte: Safari en iPhone (y algunos modos incógnito) a veces no deja guardar archivos
+  // en la base local. Si fallan, la demo sigue funcionando sin ellas en vez de quedar sin usuarios.
+  try {
+    await db.fotos.bulkPut(fotosDemo(ahora))
+  } catch (error) {
+    console.warn('No se pudieron guardar las imágenes de demostración', error)
+  }
 }
 
 /** Modo local: siembra la primera vez (base sin usuarios). Devuelve true si sembró. */

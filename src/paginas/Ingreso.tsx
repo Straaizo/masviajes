@@ -8,7 +8,7 @@ import { EscenaCarretera } from '@/componentes/comunes/EscenaCarretera'
 import { TarjetaInstalarApp } from '@/componentes/comunes/TarjetaInstalarApp'
 import { Aviso, Boton, CampoTexto, Logo, Modal } from '@/componentes/ui'
 import { formatearRut, validarIdentificador } from '@/lib/rut'
-import { CLAVE_DEMO, CUENTAS_DEMO, destinoPorRol, useSesion } from '@/stores/sesion'
+import { CLAVE_DEMO, CUENTAS_DEMO, destinoPorRol, ErrorAlmacenamiento, useSesion } from '@/stores/sesion'
 
 const esquema = z.object({
   identificador: z
@@ -69,8 +69,8 @@ export function Ingreso() {
     try {
       const perfil = await ingresar(datos.identificador, datos.clave, datos.recordar)
       navegar(destinoPorRol(perfil.rol, desde), { replace: true })
-    } catch {
-      setErrorIngreso('El RUT/correo o la contraseña no coinciden.')
+    } catch (e) {
+      setErrorIngreso(e instanceof ErrorAlmacenamiento ? e.message : 'El RUT/correo o la contraseña no coinciden.')
     }
   }
 

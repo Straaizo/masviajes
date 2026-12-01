@@ -701,5 +701,7 @@ export function usePendientesSincronizar(): number {
 
 /** Blob de una foto guardada localmente (ver hooks/useFotoLocal para obtener una URL). */
 export async function obtenerFoto(id: string): Promise<Blob | undefined> {
-  return (await db.fotos.get(id))?.blob
+  const foto = await db.fotos.get(id)
+  if (!foto) return undefined
+  return foto.blob instanceof Blob ? foto.blob : new Blob([foto.blob], { type: foto.mime ?? 'image/jpeg' })
 }

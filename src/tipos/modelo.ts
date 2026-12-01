@@ -251,7 +251,10 @@ export type TipoFoto = 'comprobante_transferencia' | 'boleta' | 'comprobante_pag
 
 export interface FotoLocal {
   id: string
-  blob: Blob
+  /** Bytes de la imagen. Se guardan como ArrayBuffer: Safari en iPhone no siempre deja guardar Blob en IndexedDB */
+  blob: Blob | ArrayBuffer
+  /** Tipo de imagen ("image/jpeg") cuando `blob` es ArrayBuffer */
+  mime?: string
   tipo: TipoFoto
   creada_at: string
 }

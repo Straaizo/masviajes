@@ -1,11 +1,20 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { db } from '@/datos/db'
+import { sembrarSiVacia } from '@/datos/semilla'
 import { esCorreo, limpiarRut } from '@/lib/rut'
 import type { Rol, Usuario } from '@/tipos/modelo'
 
 /** Modo local: contraseña de demostración común para todos los usuarios semilla. */
 export const CLAVE_DEMO = 'viajes123'
+
+/** El navegador no permite guardar datos locales (modo incógnito estricto o almacenamiento bloqueado). */
+export class ErrorAlmacenamiento extends Error {
+  constructor() {
+    super('Este navegador no permite guardar los datos de la demostración. Ábrela fuera del modo incógnito o prueba con otro navegador.')
+    this.name = 'ErrorAlmacenamiento'
+  }
+}
 
 /** Cuentas demo que muestra la pantalla de ingreso. */
 export const CUENTAS_DEMO: readonly { correo: string; etiqueta: string; rol: Rol }[] = [
@@ -70,6 +79,13 @@ export const useSesion = create<EstadoSesion>()(
       recordar: false,
       ingresar: async (identificador, clave, recordar) => {
         const valor = identificador.trim()
+        // Si la carga inicial de la demo falló (p. ej. en el teléfono), se reintenta antes de buscar la cuenta
+        try {
+          if ((await db.usuarios.count()) === 0) await sembrarSiVacia(db)
+        } catch (error) {
+          console.error('No se pudo preparar la base local', error)
+          throw new ErrorAlmacenamiento()
+        }
         const usuario = esCorreo(valor)
           ? await db.usuarios.where('correo').equalsIgnoreCase(valor).first()
           : (await db.usuarios.toArray()).find((u) => limpiarRut(u.rut) === limpiarRut(valor))

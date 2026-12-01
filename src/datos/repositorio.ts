@@ -69,10 +69,17 @@ function sinError(...mensajes: (string | null)[]) {
 
 /* ============================== Fotos y configuración ============================== */
 
+/** Bytes de un Blob (con respaldo para navegadores sin Blob.arrayBuffer). */
+async function leerBytes(blob: Blob): Promise<ArrayBuffer> {
+  if (typeof blob.arrayBuffer === 'function') return blob.arrayBuffer()
+  return new Response(blob).arrayBuffer()
+}
+
 export async function guardarFoto(blob: Blob, tipo: TipoFoto): Promise<string> {
   const id = nuevoId()
+  const bytes = await leerBytes(blob)
   await db.transaction('rw', db.fotos, db.outbox, async () => {
-    await db.fotos.add({ id, blob, tipo, creada_at: ahoraIso() })
+    await db.fotos.add({ id, blob: bytes, mime: blob.type, tipo, creada_at: ahoraIso() })
     await encolar('fotos', id)
   })
   return id
