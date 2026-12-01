@@ -1,0 +1,144 @@
+@import 'tailwindcss';
+
+/* Tokens de diseño de +Viajes (Tailwind v4: se definen en CSS con @theme) */
+@theme {
+  /* Dirección "Brasa" con la paleta "Riel": gris suave, riel carbón y cobalto */
+  --font-titulo: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
+
+  /* Oscuros (riel carbón) */
+  --color-tinta: #16171b;
+  --color-tinta-2: #26282f;
+
+  /* Superficies */
+  --color-fondo: #e9eaee;
+  --color-superficie: #ffffff;
+  --color-borde: #e6e8ee;
+  --color-borde-input: #d3d6df;
+
+  /* Texto (texto-2: 5,9:1 sobre blanco, 4,9:1 sobre fondo) */
+  --color-texto: #16171b;
+  --color-texto-2: #5e616c;
+  --color-etiqueta: #3a3d47;
+  --color-sobre-oscuro: #c9ccd6;
+  --color-sobre-oscuro-2: #8a8d99;
+
+  /* Conceptos: cobalto = tiempo/acciones, verde azulado = TAG, naranjo = combustible */
+  --color-primario: #4b5fd6;
+  --color-primario-hover: #3445b8;
+  --color-primario-suave: #e6e9fb;
+  /* Cobalto sobre carbón: 7,6:1 sobre #16171b */
+  --color-primario-oscuro: #a5b1f5;
+
+  --color-tag: #0f766e;
+  --color-tag-suave: #e6f4f2;
+  --color-tag-oscuro: #5eead4;
+
+  --color-combustible: #c2410c;
+  --color-combustible-suave: #fff1e6;
+  --color-combustible-barra: #fb923c;
+  --color-combustible-oscuro: #fdba74;
+
+  --color-exito: #166534;
+  --color-exito-suave: #dcfce7;
+  /* Pagado sobre tinta: 12,6:1 sobre #0f172a */
+  --color-exito-oscuro: #86efac;
+
+  /* Estados y apoyo (fuera de la paleta base, contraste verificado) */
+  --color-peligro: #b91c1c;
+  --color-peligro-suave: #fef2f2;
+  --color-alerta: #92400e;
+  --color-alerta-suave: #fef3c7;
+  --color-combustible-hover: #9a3412;
+  --color-tag-hover: #115e59;
+  --color-peligro-hover: #991b1b;
+  --color-segmento: #eef0f5;
+
+  --color-logo: #4b5fd6;
+  --color-logo-mas: #ffd34d;
+
+  /* Radios: tarjetas que flotan, de esquinas amplias */
+  --radius-input: 14px;
+  --radius-tarjeta: 22px;
+  --radius-boton: 16px;
+  --radius-hoja: 28px;
+  --radius-segmento: 12px;
+
+  /* Sombras: la tarjeta flota sobre el gris en vez de llevar borde */
+  --shadow-tarjeta: 0 1px 2px rgb(22 23 27 / 0.04), 0 16px 36px -22px rgb(30 35 70 / 0.28);
+  --shadow-destacada: 0 20px 36px -18px rgb(75 95 214 / 0.6);
+
+  /* Alturas */
+  --spacing-input: 52px;
+  --spacing-boton: 56px;
+  --spacing-nav: 76px;
+  --spacing-tactil: 44px;
+  /* Alto de BarraAccionFija en móvil (12 + botón 56 + 12) */
+  --spacing-barra: 80px;
+
+  /* Texto hero (Ingreso): 32/38 móvil; usar lg:text-hero-lg desde lg */
+  --text-hero: 32px;
+  --text-hero--line-height: 38px;
+  --text-hero-lg: 40px;
+  --text-hero-lg--line-height: 46px;
+}
+
+@utility cifras {
+  font-family: var(--font-titulo);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Oculta la barra de scroll (chips de filtro con scroll horizontal) */
+@utility sin-barra {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  /* Oculta el indicador nativo de <datalist>: los campos usan ChevronDown de lucide */
+  input[list]::-webkit-calendar-picker-indicator {
+    display: none !important;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-fondo font-sans text-texto antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-titulo;
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primario;
+  }
+  /* Sobre superficies tinta el azul da 2,7:1; el amarillo logo-mas da 10,7:1 (problema 5.4).
+     Aplicar la clase .sobre-oscuro a cualquier contenedor bg-tinta. */
+  .sobre-oscuro :focus-visible,
+  .sobre-oscuro:focus-visible {
+    outline-color: var(--color-logo-mas);
+  }
+  /* Bloquea el scroll del body mientras hay un Modal, HojaInferior o drawer abierto */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  dialog::backdrop {
+    background-color: rgb(22 23 27 / 0.55);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
